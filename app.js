@@ -1,17 +1,12 @@
-// =====================================
-// SUPABASE CONNECTION
-// =====================================
+import {
+    RecaptchaVerifier,
+    signInWithPhoneNumber,
+    signOut,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-const SUPABASE_URL = "https://fodeelqitidyygxeuuke.supabase.co";
+import { auth } from "./firebase.js";
 
-const SUPABASE_KEY = "sb_publishable_Qg2ExBVZhwngSYIPjzTEiQ_q5io-eNr";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-console.log("Supabase connected successfully!");
 // =====================================
 // 1. PRODUCT DATA
 // =====================================
@@ -976,22 +971,18 @@ if (continueShopping) {
 }
 
 
-
- 
  // =====================================
- // 14. EMAIL OTP AUTHENTICATION
+ // 14. FIREBASE PHONE OTP AUTHENTICATION
  // =====================================
 
 const openAuth = document.getElementById("open-auth");
 const closeAuth = document.getElementById("close-auth");
 const authOverlay = document.getElementById("auth-overlay");
 
-const emailForm = document.getElementById("email-form");
+const phoneForm = document.getElementById("phone-form");
 const otpForm = document.getElementById("otp-form");
 
-const authEmail = document.getElementById("auth-email");
-const authName = document.getElementById("auth-name");
-const nameLabel = document.getElementById("name-label");
+const authPhone = document.getElementById("auth-phone");
 const authOtp = document.getElementById("auth-otp");
 
 const authMessage = document.getElementById("auth-message");
@@ -999,15 +990,40 @@ const authTitle = document.getElementById("auth-title");
 const authDescription = document.getElementById("auth-description");
 
 const sendOtpBtn = document.getElementById("send-otp-btn");
+const verifyOtpBtn = document.getElementById("verify-otp-btn");
 const resendOtpBtn = document.getElementById("resend-otp");
-const switchSignup = document.getElementById("switch-signup");
-const authSwitch = document.getElementById("auth-switch");
 const logoutBtn = document.getElementById("logout-btn");
 
-let isSignup = false;
+let recaptchaVerifier = null;
+let confirmationResult = null;
 
 
-// OPEN POPUP
+// CREATE RECAPTCHA
+
+async function setupRecaptcha() {
+
+    if (recaptchaVerifier) {
+        recaptchaVerifier.clear();
+        recaptchaVerifier = null;
+    }
+
+    document.getElementById("recaptcha-container").innerHTML = "";
+
+    recaptchaVerifier = new RecaptchaVerifier(
+        auth,
+        "recaptcha-container",
+        {
+            size: "normal"
+        }
+    );
+
+    await recaptchaVerifier.render();
+
+    return recaptchaVerifier;
+}
+
+
+// OPEN LOGIN POPUP
 
 if (openAuth) {
     openAuth.addEventListener("click", function(event) {
@@ -1016,15 +1032,16 @@ if (openAuth) {
         authOverlay.hidden = false;
         document.body.classList.add("auth-open");
 
-        emailForm.hidden = false;
+        authMessage.textContent = "";
+        phoneForm.hidden = false;
         otpForm.hidden = true;
 
-        authMessage.textContent = "";
+        authOtp.value = "";
     });
 }
 
 
-// CLOSE POPUP
+// CLOSE LOGIN POPUP
 
 function closeAuthPopup() {
     authOverlay.hidden = true;
@@ -1044,7 +1061,7 @@ if (authOverlay) {
 }
 
 
-// CLOSE WITH ESCAPE KEY
+// CLOSE USING ESCAPE KEY
 
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape" && authOverlay && !authOverlay.hidden) {
@@ -1053,156 +1070,108 @@ document.addEventListener("keydown", function(event) {
 });
 
 
-// SWITCH LOGIN / SIGNUP
-
-if (switchSignup) {
-    switchSignup.addEventListener("click", function(event) {
-        event.preventDefault();
-
-        isSignup = !isSignup;
-
-        authTitle.textContent = isSignup
-            ? "Create Your Account"
-            : "Welcome to ShopEase!";
-
-        authDescription.textContent = isSignup
-            ? "Sign up using your email address."
-            : "Login using your email address.";
-
-        nameLabel.hidden = !isSignup;
-        authName.hidden = !isSignup;
-        authName.required = isSignup;
-
-        switchSignup.textContent = isSignup
-            ? "Login"
-            : "Create Account";
-
-        authSwitch.firstChild.textContent = isSignup
-            ? "Already have an account? "
-            : "New to ShopEase?";
-
-        authMessage.textContent = "";
-    });
-}
-
-
-/** SEND OTP
-
-if (emailForm) {
-    emailForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
-
-        const email = authEmail.value.trim();
-
-        if (isSignup && !authName.value.trim()) {
-            authMessage.textContent = "Please enter your name.";
-            return;
-        }
-
-        sendOtpBtn.disabled = true;
-        authMessage.textContent = "Sending OTP...";
-
-        try {
-            const { error } = await supabaseClient.auth.signInWithOtp({
-                email: email,
-                options: {
-                    shouldCreateUser: isSignup,
-                    data: isSignup
-                        ? { full_name: authName.value.trim() }
-                        : undefined
-                }
-            });
-
-            if (error) throw error;
-
-            emailForm.hidden = true;
-            otpForm.hidden = false;
-
-            authMessage.textContent = "OTP sent! Check your email.";
-
-        } catch (error) {
-            authMessage.textContent = error.message;
-        }
-
-        sendOtpBtn.disabled = false;
-    });
-} **/   
-
 // SEND OTP
-if (emailForm) {
-    emailForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
 
-        const email = authEmail.value.trim();
+async function sendPhoneOTP() {
 
-        if (isSignup && !authName.value.trim()) {
-            authMessage.textContent = "Please enter your name.";
-            return;
+    const phone = authPhone.value.trim();
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+        authMessage.textContent = "Enter a valid 10-digit mobile number.";
+        return;
+    }
+
+    sendOtpBtn.disabled = true;
+    authMessage.textContent = "Setting up verification...";
+
+    try {
+
+        const appVerifier = await setupRecaptcha();
+
+        const fullPhoneNumber = "+91" + phone;
+
+        confirmationResult = await signInWithPhoneNumber(
+            auth,
+            fullPhoneNumber,
+            appVerifier
+        );
+
+        phoneForm.hidden = true;
+        otpForm.hidden = false;
+
+        authDescription.textContent = "Verify your mobile number.";
+
+        authMessage.textContent = "OTP sent successfully! Check your phone.";
+
+    } catch (error) {
+
+        console.error("Firebase OTP Error:", error);
+
+        authMessage.textContent = error.message;
+
+        if (recaptchaVerifier) {
+            recaptchaVerifier.clear();
+            recaptchaVerifier = null;
         }
 
-        sendOtpBtn.disabled = true;
-        authMessage.textContent = "Sending OTP...";
+        document.getElementById("recaptcha-container").innerHTML = "";
 
-        try {
-            const { error } = await supabaseClient.auth.signInWithOtp({
-                email: email,
-                options: {
-                    shouldCreateUser: isSignup,
-                    data: isSignup
-                        ? { full_name: authName.value.trim() }
-                        : undefined
-                }
-            });
-
-            if (error) throw error;
-
-            emailForm.hidden = true;
-            otpForm.hidden = false;
-            authMessage.textContent = "OTP sent! Check your email.";
-
-        } catch (error) {
-            authMessage.textContent = error.message;
-            console.error("OTP Error:", error);
-        }
-
+    } finally {
         sendOtpBtn.disabled = false;
-    });
+    }
 }
 
+
+if (phoneForm) {
+    phoneForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        await sendPhoneOTP();
+    });
+}
 
 
 // VERIFY OTP
 
 if (otpForm) {
     otpForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
-        const email = authEmail.value.trim();
-        const token = authOtp.value.trim();
+        const code = authOtp.value.trim();
 
+        if (!/^[0-9]{6}$/.test(code)) {
+            authMessage.textContent = "Enter a valid 6-digit OTP.";
+            return;
+        }
+
+        if (!confirmationResult) {
+            authMessage.textContent = "Please request OTP first.";
+            return;
+        }
+
+        verifyOtpBtn.disabled = true;
         authMessage.textContent = "Verifying OTP...";
 
         try {
-            const { data, error } =
-                await supabaseClient.auth.verifyOtp({
-                    email: email,
-                    token: token,
-                    type: "email"
-                });
 
-            if (error) throw error;
+            const result = await confirmationResult.confirm(code);
 
-            authMessage.textContent = "Email verified successfully!";
+            authMessage.textContent = "Login successful!";
 
-            if (data.user) {
-                openAuth.textContent = data.user.email;
-            }
+            console.log("Logged in user:", result.user);
 
             setTimeout(closeAuthPopup, 1200);
 
         } catch (error) {
-            authMessage.textContent = error.message;
+
+            console.error("OTP Verification Error:", error);
+
+            authMessage.textContent = "Invalid or expired OTP. Please try again.";
+
+        } finally {
+            verifyOtpBtn.disabled = false;
         }
+
     });
 }
 
@@ -1211,23 +1180,11 @@ if (otpForm) {
 
 if (resendOtpBtn) {
     resendOtpBtn.addEventListener("click", async function() {
-        authMessage.textContent = "Resending OTP...";
 
-        try {
-            const { error } = await supabaseClient.auth.signInWithOtp({
-                email: authEmail.value.trim(),
-                options: {
-                    shouldCreateUser: isSignup
-                }
-            });
+        authMessage.textContent = "Sending a new OTP...";
 
-            if (error) throw error;
+        await sendPhoneOTP();
 
-            authMessage.textContent = "New OTP sent to your email.";
-
-        } catch (error) {
-            authMessage.textContent = error.message;
-        }
     });
 }
 
@@ -1236,49 +1193,49 @@ if (resendOtpBtn) {
 
 if (logoutBtn) {
     logoutBtn.addEventListener("click", async function() {
-        const { error } = await supabaseClient.auth.signOut();
 
-        if (error) {
+        try {
+
+            await signOut(auth);
+
+            authMessage.textContent = "Logged out successfully.";
+
+        } catch (error) {
+
             authMessage.textContent = error.message;
-            return;
+            console.error("Logout Error:", error);
+
         }
 
-        openAuth.textContent = "Login";
-        logoutBtn.hidden = true;
-
-        authMessage.textContent = "Logged out successfully.";
     });
 }
 
 
-// RESTORE LOGIN SESSION
+// RESTORE LOGIN SESSION AND LISTEN FOR AUTH CHANGES
 
-async function checkAuthSession() {
-    const { data, error } = await supabaseClient.auth.getSession();
+onAuthStateChanged(auth, function(user) {
 
-    if (error) {
-        console.error(error.message);
-        return;
+    if (user) {
+
+        openAuth.textContent = user.phoneNumber || "My Account";
+
+        logoutBtn.hidden = false;
+
+        authTitle.textContent = "Welcome to ShopEase!";
+
+        console.log("User is logged in:", user.phoneNumber);
+
+    } else {
+
+        openAuth.textContent = "Login";
+
+        logoutBtn.hidden = true;
+
+        authTitle.textContent = "Welcome to ShopEase!";
+
     }
 
-    if (data.session && openAuth) {
-        openAuth.textContent = data.session.user.email;
-    }
-}
-
-checkAuthSession();
-
-
-// LISTEN FOR AUTH CHANGES
-
-supabaseClient.auth.onAuthStateChange(function(event, session) {
-    if (openAuth) {
-        openAuth.textContent = session
-            ? session.user.email
-            : "Login";
-    }
 });
-
 
 // =====================================
 // 15. INITIAL DISPLAY

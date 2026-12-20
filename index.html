@@ -74,7 +74,6 @@
 
             <p>Explore our popular collection.</p>
 
-            <!-- SEARCH AND CATEGORY FILTER -->
             <div class="product-filters" id="categories">
 
                 <input
@@ -93,7 +92,6 @@
 
             </div>
 
-            <!-- PRODUCT CARDS -->
             <div
                 class="product-container"
                 id="product-container">
@@ -151,43 +149,43 @@
 
     </main>
 
-<!-- ORDER HISTORY -->
 
-<section class="order-history-section" id="order-history">
+    <!-- ORDER HISTORY -->
+    <section class="order-history-section" id="order-history">
 
-    <h2>My Orders</h2>
+        <h2>My Orders</h2>
 
-    <div id="order-history-container">
+        <div id="order-history-container">
 
-        <p class="empty-orders">
-            You haven't placed any orders yet.
-        </p>
+            <p class="empty-orders">
+                You haven't placed any orders yet.
+            </p>
 
-    </div>
+        </div>
 
-</section>
+    </section>
 
-<!-- ORDER CONFIRMATION -->
 
-<section id="order-confirmation" class="order-confirmation">
+    <!-- ORDER CONFIRMATION -->
+    <section id="order-confirmation" class="order-confirmation">
 
-    <div class="confirmation-box">
+        <div class="confirmation-box">
 
-        <div class="success-icon">✓</div>
+            <div class="success-icon">✓</div>
 
-        <h2>Order Placed Successfully!</h2>
+            <h2>Order Placed Successfully!</h2>
 
-        <p>Thank you for shopping with ShopEase.</p>
+            <p>Thank you for shopping with ShopEase.</p>
 
-        <div id="confirmation-details"></div>
+            <div id="confirmation-details"></div>
 
-        <button id="continue-shopping">
-            Continue Shopping
-        </button>
+            <button id="continue-shopping">
+                Continue Shopping
+            </button>
 
-    </div>
+        </div>
 
-</section>
+    </section>
 
 
     <!-- FOOTER -->
@@ -199,243 +197,171 @@
 
     </footer>
 
-<!-- CHECKOUT POPUP -->
-<div class="checkout-overlay" id="checkout-overlay">
 
-    <div class="checkout-box">
+    <!-- CHECKOUT POPUP -->
+    <div class="checkout-overlay" id="checkout-overlay">
 
-        <button type="button" id="close-checkout" class="close-checkout">
-            &times;
-        </button>
+        <div class="checkout-box">
 
-        <h2>Complete Your Order</h2>
-
-        <form id="checkout-form">
-
-            <h3>Delivery Details</h3>
-
-            <input
-                type="text"
-                id="customer-name"
-                placeholder="Full Name"
-                required
-            >
-
-            <input
-                type="tel"
-                id="customer-phone"
-                placeholder="10-digit Mobile Number"
-                pattern="[0-9]{10}"
-                maxlength="10"
-                required
-            >
-
-            <textarea
-                id="customer-address"
-                placeholder="Complete Delivery Address"
-                required
-            ></textarea>
-
-            <h3>Order Summary</h3>
-
-            <div id="checkout-summary"></div>
-
-            <h3>Payment Method</h3>
-
-            <label>
-                <input type="radio" name="payment-method"
-                    value="COD" checked>
-                Cash on Delivery
-            </label>
-
-            <button type="submit" id="place-order-btn">
-                Place Order
+            <button
+                type="button"
+                id="close-checkout"
+                class="close-checkout">
+                &times;
             </button>
 
-        </form>
+            <h2>Complete Your Order</h2>
 
-        <div id="checkout-message"></div>
+            <form id="checkout-form">
 
-    </div>
-</div>
+                <h3>Delivery Details</h3>
 
+                <input
+                    type="text"
+                    id="customer-name"
+                    placeholder="Full Name"
+                    required
+                >
 
+                <input
+                    type="tel"
+                    id="customer-phone"
+                    placeholder="10-digit Mobile Number"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    required
+                >
 
-   
-<!-- LOGIN / SIGNUP / OTP POPUP -->
+                <textarea
+                    id="customer-address"
+                    placeholder="Complete Delivery Address"
+                    required
+                ></textarea>
 
-<div class="auth-overlay" id="auth-overlay" hidden>
+                <h3>Order Summary</h3>
 
-    <div class="auth-container">
+                <div id="checkout-summary"></div>
 
-        <button type="button" id="close-auth" class="close-auth">
-            ×
-        </button>
+                <h3>Payment Method</h3>
 
-        <h2 id="auth-title">Welcome to ShopEase!</h2>
+                <label>
+                    <input
+                        type="radio"
+                        name="payment-method"
+                        value="COD"
+                        checked
+                    >
+                    Cash on Delivery
+                </label>
 
-        <p id="auth-description">
-            Login or create an account using your email.
-        </p>
+                <button type="submit" id="place-order-btn">
+                    Place Order
+                </button>
 
-        <!-- EMAIL FORM -->
-        <form id="email-form">
+            </form>
 
-            <label>Email Address</label>
+            <div id="checkout-message"></div>
 
-            <input
-                type="email"
-                id="auth-email"
-                placeholder="Enter your email"
-                required
-            >
-
-            <label id="name-label" hidden>Full Name</label>
-
-            <input
-                type="text"
-                id="auth-name"
-                placeholder="Enter your full name"
-                hidden
-            >
-
-            <button type="submit" class="auth-submit" id="send-otp-btn">
-                Send OTP
-            </button>
-
-        </form>
-
-        <!-- OTP FORM -->
-        <form id="otp-form" hidden>
-
-            <p>Enter the verification code sent to your email.</p>
-
-            <input
-                type="text"
-                id="auth-otp"
-                placeholder="Enter 6-digit OTP"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                inputmode="numeric"
-                required
-            >
-
-            <button type="submit" class="auth-submit">
-                Verify OTP
-            </button>
-
-            <button type="button" id="resend-otp">
-                Resend OTP
-            </button>
-
-        </form>
-
-        <p id="auth-message"></p>
-
-        <p id="auth-switch">
-            New to ShopEase?
-            <a href="#" id="switch-signup">Create Account</a>
-        </p>
-
-        <button type="button" id="logout-btn" hidden>
-            Logout
-        </button>
+        </div>
 
     </div>
 
-</div>
 
+    <!-- FIREBASE PHONE OTP LOGIN POPUP -->
+    <div class="auth-overlay" id="auth-overlay" hidden>
 
+        <div class="auth-container">
 
-<!-- LOGIN / SIGNUP / OTP POPUP -->
-
-<div class="auth-overlay" id="auth-overlay" hidden>
-
-    <div class="auth-container">
-
-        <button type="button" id="close-auth" class="close-auth">
-            ×
-        </button>
-
-        <h2 id="auth-title">Welcome to ShopEase!</h2>
-
-        <p id="auth-description">
-            Login or create an account using your email.
-        </p>
-
-        <!-- EMAIL FORM -->
-        <form id="email-form">
-
-            <label>Email Address</label>
-
-            <input
-                type="email"
-                id="auth-email"
-                placeholder="Enter your email"
-                required
-            >
-
-            <label id="name-label" hidden>Full Name</label>
-
-            <input
-                type="text"
-                id="auth-name"
-                placeholder="Enter your full name"
-                hidden
-            >
-
-            <button type="submit" class="auth-submit" id="send-otp-btn">
-                Send OTP
+            <button
+                type="button"
+                id="close-auth"
+                class="close-auth">
+                ×
             </button>
 
-        </form>
+            <h2 id="auth-title">Welcome to ShopEase!</h2>
 
-        <!-- OTP FORM -->
-        <form id="otp-form" hidden>
+            <p id="auth-description">
+                Login or create an account using your mobile number.
+            </p>
 
-            <p>Enter the verification code sent to your email.</p>
+            <!-- PHONE NUMBER FORM -->
+            <form id="phone-form">
 
-            <input
-                type="text"
-                id="auth-otp"
-                placeholder="Enter 6-digit OTP"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                inputmode="numeric"
-                required
-            >
+                <label for="auth-phone">Mobile Number</label>
 
-            <button type="submit" class="auth-submit">
-                Verify OTP
+                <input
+                    type="tel"
+                    id="auth-phone"
+                    placeholder="+91 Enter 10-digit mobile number"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="auth-submit"
+                    id="send-otp-btn">
+                    Send OTP
+                </button>
+
+            </form>
+
+
+            <!-- OTP VERIFICATION FORM -->
+            <form id="otp-form" hidden>
+
+                <p id="otp-description">
+                    Enter the verification code sent to your mobile number.
+                </p>
+
+                <input
+                    type="text"
+                    id="auth-otp"
+                    placeholder="Enter 6-digit OTP"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="auth-submit"
+                    id="verify-otp-btn">
+                    Verify OTP
+                </button>
+
+                <button
+                    type="button"
+                    id="resend-otp">
+                    Resend OTP
+                </button>
+
+            </form>
+
+
+            <!-- FIREBASE RECAPTCHA -->
+            <div id="recaptcha-container"></div>
+
+            <p id="auth-message"></p>
+
+            <button
+                type="button"
+                id="logout-btn"
+                hidden>
+                Logout
             </button>
 
-            <button type="button" id="resend-otp">
-                Resend OTP
-            </button>
-
-        </form>
-
-        <p id="auth-message"></p>
-
-        <p id="auth-switch">
-            New to ShopEase?
-            <a href="#" id="switch-signup">Create Account</a>
-        </p>
-
-        <button type="button" id="logout-btn" hidden>
-            Logout
-        </button>
+        </div>
 
     </div>
 
-</div>
 
+    <!-- SHOP EASE JAVASCRIPT -->
+    <script type="module" src="app.js"></script>
 
-    <!-- JAVASCRIPT -->
-  <!-- SUPABASE LIBRARY -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- SHOP EASE JAVASCRIPT -->
-<script src="app.js"></script>
 </body>
 </html>
